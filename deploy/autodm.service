@@ -11,7 +11,8 @@ WorkingDirectory=/home/ubuntu/autodm/autodm
 EnvironmentFile=/home/ubuntu/autodm/autodm/.env
 ExecStart=/home/ubuntu/autodm/autodm/venv/bin/gunicorn wsgi:app \
     --bind 127.0.0.1:5000 \
-    --workers 2 \
+    --workers 1 \
+    --threads 8 \
     --timeout 120 \
     --access-logfile /var/log/autodm/access.log \
     --error-logfile /var/log/autodm/error.log

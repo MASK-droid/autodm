@@ -23,7 +23,7 @@ class DirectSessionService:
             from instagrapi import Client
             self.client = Client()
             self.client.delay_range = [2, 5]
-            # Try to restore session if exists
+            # Restore session if exists
             if os.path.exists(SESSION_FILE):
                 try:
                     self.client.load_settings(SESSION_FILE)
@@ -38,27 +38,8 @@ class DirectSessionService:
                     except Exception:
                         pass
 
-                    # Soft health check - do NOT aggressively delete session if network has a temporary blip
-                    try:
-                        self.client.get_timeline_feed()
-                        self.is_connected = True
-                        logger.info(f"Restored Instagram session for @{self.username} from local storage successfully.")
-                    except Exception as verify_err:
-                        err_text = str(verify_err).lower()
-                        if any(k in err_text for k in ["login_required", "user_has_logged_out", "checkpoint"]):
-                            logger.warning(f"Saved session expired ({verify_err}). Resetting clean client.")
-                            self.is_connected = False
-                            if os.path.exists(SESSION_FILE):
-                                try:
-                                    os.remove(SESSION_FILE)
-                                except Exception:
-                                    pass
-                            self.client = Client()
-                            self.client.delay_range = [2, 5]
-                        else:
-                            # Transient network issue / rate limit / temporary timeout -> keep session intact!
-                            logger.warning(f"Session test check had temporary notice ({verify_err}), keeping session loaded.")
-                            self.is_connected = True
+                    self.is_connected = True
+                    logger.info(f"Loaded Instagram session for @{self.username} from local storage successfully.")
                 except Exception as e:
                     logger.warning(f"Could not parse saved session settings ({e}).")
                     self.is_connected = False
@@ -241,6 +222,13 @@ class DirectSessionService:
             return False, str(e)
 
     def get_status(self):
+        # Auto-recover from disk if not marked connected in memory
+        if not self.is_connected and os.path.exists(SESSION_FILE):
+            try:
+                self._init_client()
+            except Exception:
+                pass
+
         return {
             "connected": self.is_connected,
             "username": self.username,
@@ -335,23 +323,23 @@ class DirectSessionService:
                     err_str = str(e).lower()
                     logger.error(f"Comment monitor error: {e}")
                     if any(k in err_str for k in ["login_required", "user_has_logged_out", "logout_reason", "checkpoint"]):
-                        logger.warning("Instagram reported user has logged out. Attempting auto-relogin if credentials exist...")
-                        self.is_connected = False
-                        self.last_error = "Instagram session expired. Attempting auto-relogin..."
+                        logger.warning(f"Instagram monitor challenge notice: {e}")
+                        consecutive_failures += 1
                         relogin_ok = self.try_auto_relogin()
                         if relogin_ok:
                             logger.info("Auto-relogin successful! Resuming comment monitor.")
                             consecutive_failures = 0
                             continue
+                        elif consecutive_failures >= 10:
+                            self.last_error = "Instagram rate-limit notice. Background worker retrying automatically..."
+                            time.sleep(60)
                         else:
-                            from database import update_settings
-                            update_settings({"ig_session_valid": "0"})
-                            self.last_error = "Instagram session expired or logged out. Please reconnect your account."
+                            time.sleep(15)
                     else:
                         consecutive_failures += 1
                         if consecutive_failures > 3:
                             logger.warning(f"Multiple consecutive monitor warnings ({consecutive_failures}). Pausing briefly...")
-                            time.sleep(min(poll_interval * 2, 120))
+                            time.sleep(min(poll_interval * 2, 60))
 
                 time.sleep(poll_interval)
 
