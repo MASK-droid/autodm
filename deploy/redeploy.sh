@@ -47,12 +47,12 @@ echo "[1/4] Installing all dependencies into $VENV_DIR..."
 "$VENV_DIR/bin/pip" install -r "$APP_DIR/requirements.txt"
 "$VENV_DIR/bin/pip" install selenium psycopg2-binary gunicorn
 
-# 4. Check & Initialize PostgreSQL DB
-echo "[3/5] Verifying PostgreSQL database..."
+# 3. Check & Initialize PostgreSQL DB
+echo "[2/4] Verifying PostgreSQL database..."
 "$VENV_DIR/bin/python3" "$APP_DIR/init_postgres.py" || true
 
-# 5. Refresh systemd service file
-echo "[4/5] Updating systemd service config..."
+# 4. Refresh systemd service file
+echo "[3/4] Updating systemd service config..."
 cat <<EOF > /etc/systemd/system/autodm.service
 [Unit]
 Description=InstaAutoDM Studio - Instagram Auto Reply & DM Engine
@@ -82,8 +82,8 @@ systemctl daemon-reload
 systemctl restart autodm
 echo "  Service autodm restarted successfully!"
 
-# 6. Reload Nginx
-echo "[5/5] Reloading Nginx..."
+# 5. Reload Nginx
+echo "[4/4] Reloading Nginx..."
 nginx -t && systemctl reload nginx
 
 echo ""
