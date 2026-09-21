@@ -1,0 +1,22 @@
+[Unit]
+Description=InstaAutoDM Studio - Instagram Auto Reply & DM Engine
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=autodm
+Group=autodm
+WorkingDirectory=/opt/autodm
+EnvironmentFile=/opt/autodm/.env
+ExecStart=/opt/autodm/venv/bin/gunicorn wsgi:app \
+    --bind 127.0.0.1:5000 \
+    --workers 2 \
+    --timeout 120 \
+    --access-logfile /var/log/autodm/access.log \
+    --error-logfile /var/log/autodm/error.log
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
