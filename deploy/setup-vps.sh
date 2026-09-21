@@ -72,13 +72,30 @@ if [[ "$APP_DIR" =~ ^/home/([^/]+) ]]; then
 fi
 
 # ----- 3. Python Virtual Environment -----
-echo "[3/7] Setting up Python virtual environment in $APP_DIR/venv..."
-sudo -u "$APP_USER" python3 -m venv "$APP_DIR/venv"
-sudo -u "$APP_USER" "$APP_DIR/venv/bin/pip" install --upgrade pip
-if [ -f "$APP_DIR/requirements.txt" ]; then
-    sudo -u "$APP_USER" "$APP_DIR/venv/bin/pip" install -r "$APP_DIR/requirements.txt"
+# Auto-detect existing venv at parent or project folder
+if [ -d "/home/ubuntu/autodm/venv" ]; then
+    VENV_DIR="/home/ubuntu/autodm/venv"
+elif [ -d "$APP_DIR/venv" ]; then
+    VENV_DIR="$APP_DIR/venv"
+else
+    VENV_DIR="$APP_DIR/venv"
 fi
-sudo -u "$APP_USER" "$APP_DIR/venv/bin/pip" install psycopg2-binary gunicorn selenium
+
+echo "[3/7] Setting up Python virtual environment in $VENV_DIR..."
+if [ ! -d "$VENV_DIR" ]; then
+    sudo -u "$APP_USER" python3 -m venv "$VENV_DIR"
+fi
+
+# Ensure symlink so both $APP_DIR/venv and /home/ubuntu/autodm/venv work
+if [ "$VENV_DIR" != "$APP_DIR/venv" ]; then
+    ln -sfn "$VENV_DIR" "$APP_DIR/venv"
+fi
+
+sudo -u "$APP_USER" "$VENV_DIR/bin/pip" install --upgrade pip
+if [ -f "$APP_DIR/requirements.txt" ]; then
+    sudo -u "$APP_USER" "$VENV_DIR/bin/pip" install -r "$APP_DIR/requirements.txt"
+fi
+sudo -u "$APP_USER" "$VENV_DIR/bin/pip" install selenium psycopg2-binary gunicorn
 
 # ----- 4. PostgreSQL Setup -----
 echo "[4/7] Setting up PostgreSQL database & user..."
@@ -117,7 +134,7 @@ chmod 600 "$APP_DIR/.env"
 # Run init_postgres.py to create schemas and tables
 if [ -f "$APP_DIR/init_postgres.py" ]; then
     echo "  Running database initialization..."
-    sudo -u "$APP_USER" "$APP_DIR/venv/bin/python3" "$APP_DIR/init_postgres.py" || true
+    sudo -u "$APP_USER" "$VENV_DIR/bin/python3" "$APP_DIR/init_postgres.py" || true
 fi
 
 # ----- 5. Log Directory -----
@@ -139,7 +156,7 @@ User=$APP_USER
 Group=$APP_USER
 WorkingDirectory=$APP_DIR
 EnvironmentFile=$APP_DIR/.env
-ExecStart=$APP_DIR/venv/bin/gunicorn wsgi:app \\
+ExecStart=$VENV_DIR/bin/gunicorn wsgi:app \\
     --bind 127.0.0.1:5000 \\
     --workers 2 \\
     --timeout 120 \\
