@@ -78,7 +78,7 @@ sudo -u "$APP_USER" "$APP_DIR/venv/bin/pip" install --upgrade pip
 if [ -f "$APP_DIR/requirements.txt" ]; then
     sudo -u "$APP_USER" "$APP_DIR/venv/bin/pip" install -r "$APP_DIR/requirements.txt"
 fi
-sudo -u "$APP_USER" "$APP_DIR/venv/bin/pip" install psycopg2-binary gunicorn
+sudo -u "$APP_USER" "$APP_DIR/venv/bin/pip" install psycopg2-binary gunicorn selenium
 
 # ----- 4. PostgreSQL Setup -----
 echo "[4/7] Setting up PostgreSQL database & user..."

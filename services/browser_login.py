@@ -65,13 +65,31 @@ class BrowserLoginService:
 
     def _run_dedicated_browser(self, direct_service, automation_engine):
         """Use Selenium with dedicated persistent profile directory for 100% isolated session."""
-        from selenium import webdriver
-        from selenium.webdriver.chrome.options import Options
+        try:
+            from selenium import webdriver
+            from selenium.webdriver.chrome.options import Options
+        except ImportError:
+            raise RuntimeError("Selenium is not installed in this environment. Run: pip install selenium")
+
+        import platform
+        is_linux = platform.system().lower() == "linux"
+        has_display = bool(os.environ.get("DISPLAY"))
+
+        if is_linux and not has_display:
+            raise RuntimeError(
+                "This server is a headless Linux VPS (no graphical display monitor). "
+                "A desktop pop-up window can only open on a local PC. "
+                "On this cloud VPS, please use Option 2 (Username & Password) or Option 3 (Session ID Cookie) to connect your 24/7 account directly!"
+            )
 
         chrome_paths = [
             r"C:\Program Files\Google\Chrome\Application\chrome.exe",
             r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
-            os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe")
+            os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
+            "/usr/bin/google-chrome",
+            "/usr/bin/google-chrome-stable",
+            "/usr/bin/chromium-browser",
+            "/usr/bin/chromium"
         ]
         chrome_exe = None
         for p in chrome_paths:
