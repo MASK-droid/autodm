@@ -137,52 +137,145 @@
           
           <!-- Method Selector Tabs -->
           <div class="login-tabs-nav">
-            <button id="tabMethodDedicated" type="button" onclick="switchLoginMethod('dedicated')" class="login-tab-btn active">
-              <span>✨</span> Option 1: Dedicated 24/7 Window (Recommended)
-            </button>
-            <button id="tabMethodPassword" type="button" onclick="switchLoginMethod('password')" class="login-tab-btn">
-              <span>📱</span> Option 2: Username &amp; Password
+            <button id="tabMethodPassword" type="button" onclick="switchLoginMethod('password')" class="login-tab-btn active">
+              <span>📱</span> Option 1: Direct Instagram Login (Username &amp; Password)
             </button>
             <button id="tabMethodSession" type="button" onclick="switchLoginMethod('session')" class="login-tab-btn">
-              <span>🔗</span> Option 3: Session ID Cookie
+              <span>🔗</span> Option 2: Session ID Cookie
+            </button>
+            <button id="tabMethodDedicated" type="button" onclick="switchLoginMethod('dedicated')" class="login-tab-btn">
+              <span>💻</span> Option 3: Local Desktop Window (Local PC Only)
             </button>
           </div>
 
-          <!-- PANE 1: DEDICATED ISOLATED BROWSER SESSION (ACTIVE BY DEFAULT) -->
-          <div id="paneMethodDedicated" style="display: block; background: rgba(99, 102, 241, 0.07); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: var(--radius-md); padding: 24px;">
+          <!-- PANE 1: DIRECT USERNAME & PASSWORD (ACTIVE BY DEFAULT) -->
+          <div id="paneMethodPassword" style="display: block; background: rgba(59, 130, 246, 0.06); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: var(--radius-md); padding: 24px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 1.3rem;">📱</span>
+                <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin: 0;">Log In with Instagram Username &amp; Password</h3>
+              </div>
+              <span class="badge badge-success" style="font-size: 0.74rem;">⚡ 24/7 INDEPENDENT CLOUD SESSION</span>
+            </div>
+            <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5;">
+              Enter your Instagram handle and password below to connect directly. Your session is saved securely on this cloud server and runs <strong>24/7 continuously in the background</strong> even when you close your browser or turn off your computer!
+            </p>
+
+            <div class="form-group" style="margin-bottom: 16px;">
+              <label for="directUsername" style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: 600; color: #fff;">Instagram Handle / Username</span>
+                <span style="font-size: 0.75rem; color: var(--accent-amber); font-weight: 600;">⚠️ Enter handle (e.g. dropflick.in), NOT email</span>
+              </label>
+              <input type="text" id="directUsername" class="form-control" placeholder="e.g. dro.pflick (your Instagram handle without @gmail.com)">
+              <div id="directEmailWarning" style="display: none; margin-top: 8px; padding: 10px 14px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: var(--radius-sm); color: #fca5a5; font-size: 0.82rem;">
+                <strong>⚠️ Email Address Detected!</strong> Instagram login rejects email addresses with <em>"Your version of Instagram is out of date"</em>. Please enter your actual <strong>Instagram handle</strong> (e.g. <span id="suggestedHandle">dro.pflick</span>) without <code>@gmail.com</code>.
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 18px;">
+              <label for="directPassword" style="font-weight: 600; color: #fff;">Instagram Password</label>
+              <div style="position: relative;">
+                <input type="password" id="directPassword" class="form-control" placeholder="Enter your Instagram password">
+                <button type="button" onclick="togglePasswordVisibility('directPassword')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem;" title="Show/Hide Password">👁️</button>
+              </div>
+            </div>
+
+            <!-- 2FA Code Input -->
+            <div class="form-group" id="direct2faGroup" style="display: none; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); padding: 16px; border-radius: var(--radius-md); margin-bottom: 18px;">
+              <label for="direct2fa" style="color: var(--accent-amber); font-weight: 700;">2FA Security Code Required</label>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px;">Enter the 6-digit code sent to your phone or authenticator app:</p>
+              <input type="text" id="direct2fa" class="form-control" placeholder="Enter 6-digit code">
+            </div>
+
+            <div style="display: flex; gap: 14px; align-items: center; margin-top: 20px;">
+              <button class="btn btn-primary" id="btnConnectDirect" onclick="submitDirectLogin()" style="padding: 12px 28px; font-size: 0.95rem; font-weight: 700; box-shadow: 0 4px 18px rgba(193, 53, 132, 0.35);">
+                ⚡ Connect 24/7 Account
+              </button>
+              <span id="directLoginStatusMsg" style="font-size: 0.86rem;"></span>
+            </div>
+          </div>
+
+          <!-- PANE 2: SESSION ID COOKIE -->
+          <div id="paneMethodSession" style="display: none; background: rgba(193, 53, 132, 0.08); border: 1px solid rgba(193, 53, 132, 0.35); border-radius: var(--radius-md); padding: 24px;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+              <span style="font-size: 1.4rem;">🔗</span>
+              <h3 style="font-size: 1.12rem; font-weight: 700; color: #fff; margin: 0;">Connect via Browser Session ID Cookie</h3>
+            </div>
+
+            <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14px;">
+              Log in to Instagram on your PC, copy your <code style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px;">sessionid</code> cookie and paste it below.
+            </p>
+
+            <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 16px; font-size: 0.82rem; color: #fcd34d; line-height: 1.5;">
+              ⚠️ <strong>Important:</strong> Do NOT click "Log Out" on Instagram in your browser. If you click Log Out on instagram.com, Meta invalidates the session cookie.
+            </div>
+
+            <!-- Step-by-step guide -->
+            <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: var(--radius-md); padding: 18px;">
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                
+                <!-- Step 1 -->
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                  <span style="background: var(--ig-gradient); color: #fff; font-weight: 800; font-size: 0.78rem; min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">1</span>
+                  <div>
+                    <strong style="color: #fff; font-size: 0.88rem;">Open Instagram &amp; ensure you're logged in</strong>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
+                      Open Instagram in another tab.
+                    </p>
+                    <button onclick="window.open('https://www.instagram.com/', '_blank')" class="btn btn-secondary" style="margin-top: 8px; padding: 7px 18px; font-size: 0.84rem;">
+                      🌐 Open Instagram in New Tab
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                  <span style="background: var(--ig-gradient); color: #fff; font-weight: 800; font-size: 0.78rem; min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">2</span>
+                  <div>
+                    <strong style="color: #fff; font-size: 0.88rem;">Copy your <code style="background: rgba(255,255,255,0.1); padding: 1px 5px; border-radius: 3px;">sessionid</code> cookie</strong>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; line-height: 1.6;">
+                      Press <kbd style="background: rgba(255,255,255,0.12); padding: 2px 6px; border-radius: 3px; font-size: 0.76rem;">F12</kbd> → <strong style="color: var(--accent-cyan);">Application</strong> → <strong style="color: var(--accent-cyan);">Cookies</strong> → <strong style="color: var(--accent-cyan);">instagram.com</strong> → find <code style="background: rgba(255,255,255,0.1); padding: 1px 5px; border-radius: 3px;">sessionid</code> → copy the <strong>Value</strong>.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                  <span style="background: var(--ig-gradient); color: #fff; font-weight: 800; font-size: 0.78rem; min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">3</span>
+                  <div style="flex: 1;">
+                    <strong style="color: #fff; font-size: 0.88rem;">Paste it here &amp; connect</strong>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                      <input type="text" id="directSessionId" class="form-control" placeholder="Paste your sessionid cookie value here..." style="flex: 1; font-family: monospace; font-size: 0.84rem;">
+                      <button class="btn btn-primary" id="btnConnectSession" onclick="submitSessionIdLogin()" style="white-space: nowrap; padding: 10px 22px; font-size: 0.9rem; box-shadow: 0 4px 18px rgba(193, 53, 132, 0.35);">
+                        ⚡ Connect
+                      </button>
+                    </div>
+                    <p id="sessionLoginStatusMsg" style="font-size: 0.82rem; margin-top: 8px;"></p>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- PANE 3: DEDICATED LOCAL WINDOW (FOR LOCAL PC) -->
+          <div id="paneMethodDedicated" style="display: none; background: rgba(99, 102, 241, 0.07); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: var(--radius-md); padding: 24px;">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
               <div style="display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 1.4rem;">✨</span>
-                <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin: 0;">Dedicated Standalone Instagram Session</h3>
+                <span style="font-size: 1.4rem;">💻</span>
+                <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin: 0;">Dedicated Desktop Browser Window</h3>
               </div>
-              <span class="badge badge-success" style="font-size: 0.76rem; letter-spacing: 0.5px;">🛡️ 100% ISOLATED BROWSER PROFILE</span>
+              <span class="badge badge-warning" style="font-size: 0.74rem;">🖥️ REQUIRES LOCAL DESKTOP SCREEN</span>
             </div>
 
             <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 18px;">
-              Connects via an independent Instagram browser profile stored separately on disk.
-              <strong>Closing your personal Chrome browser, tabs, or restarting will NEVER disconnect this session.</strong>
+              This option pops up a local Chrome window on a desktop computer. On a remote cloud server (headless VPS), please use <strong>Option 1 (Username &amp; Password)</strong> or <strong>Option 2 (Session ID Cookie)</strong> above.
             </p>
-
-            <!-- Features Grid -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 22px;">
-              <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.06); border-radius: var(--radius-sm); padding: 14px;">
-                <div style="font-weight: 700; color: var(--accent-cyan); font-size: 0.86rem; margin-bottom: 4px;">🔒 No Session Conflict</div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5;">Completely isolated from your personal Chrome. You can freely browse, switch accounts, or close your personal browser anytime.</div>
-              </div>
-              <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.06); border-radius: var(--radius-sm); padding: 14px;">
-                <div style="font-weight: 700; color: var(--accent-amber); font-size: 0.86rem; margin-bottom: 4px;">📱 Native 2FA &amp; Checkpoints</div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5;">Opens the genuine Instagram login interface. Pass two-factor auth, SMS code, or 'This was me' approvals effortlessly.</div>
-              </div>
-              <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.06); border-radius: var(--radius-sm); padding: 14px;">
-                <div style="font-weight: 700; color: var(--accent-green); font-size: 0.86rem; margin-bottom: 4px;">⚡ 24/7 Continuous Background</div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5;">Session tokens are preserved in local storage and the background daemon stays alive monitoring comments indefinitely.</div>
-              </div>
-            </div>
 
             <!-- Action Controls -->
             <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-              <button class="btn btn-primary" id="btnLaunchDedicated" onclick="startDedicatedBrowserLogin()" style="padding: 12px 28px; font-size: 0.95rem; font-weight: 700; box-shadow: 0 4px 18px rgba(99, 102, 241, 0.35);">
-                🚀 Open Dedicated Login Window
+              <button class="btn btn-primary" id="btnLaunchDedicated" onclick="startDedicatedBrowserLogin()" style="padding: 12px 28px; font-size: 0.95rem; font-weight: 700;">
+                🚀 Open Local Login Window
               </button>
               <button class="btn btn-secondary" id="btnCancelDedicated" onclick="cancelDedicatedBrowserLogin()" style="display: none; padding: 12px 20px; font-size: 0.9rem;">
                 ✕ Cancel
@@ -195,24 +288,6 @@
               <span id="dedicatedLoginStatusMsg" style="font-weight: 600; color: #fff;"></span>
             </div>
           </div>
-
-          <!-- PANE 2: DIRECT USERNAME & PASSWORD -->
-          <div id="paneMethodPassword" style="display: none; background: rgba(59, 130, 246, 0.06); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: var(--radius-md); padding: 24px;">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
-              <span style="font-size: 1.3rem;">📱</span>
-              <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin: 0;">Log In with Instagram Username &amp; Password</h3>
-            </div>
-            <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5;">
-              Connects as an independent mobile session. It runs <strong>24/7 continuously in the background</strong> even when you close your browser or turn off your PC, with automatic background reconnection!
-            </p>
-
-            <div class="form-group" style="margin-bottom: 16px;">
-              <label for="directUsername" style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-weight: 600; color: #fff;">Instagram Handle / Username</span>
-                <span style="font-size: 0.75rem; color: var(--accent-amber); font-weight: 600;">⚠️ Enter handle, NOT email</span>
-              </label>
-              <input type="text" id="directUsername" class="form-control" placeholder="e.g. dro.pflick (your Instagram handle without @gmail.com)">
-              <div id="directEmailWarning" style="display: none; margin-top: 8px; padding: 10px 14px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: var(--radius-sm); color: #fca5a5; font-size: 0.82rem;">
                 <strong>⚠️ Email Address Detected!</strong> Instagram login rejects email addresses with <em>"Your version of Instagram is out of date"</em>. Please enter your actual <strong>Instagram handle</strong> (e.g. <span id="suggestedHandle">dro.pflick</span>) without <code>@gmail.com</code>.
               </div>
             </div>
