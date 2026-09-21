@@ -389,7 +389,7 @@ async function submitDirectLogin() {
   }
 
   btn.disabled = true;
-  statusMsg.textContent = "Connecting to Instagram securely...";
+  statusMsg.innerHTML = `<span>⏳ Connecting to Instagram... Please wait up to 20s</span>`;
   statusMsg.style.color = "var(--accent-cyan)";
 
   try {
@@ -403,7 +403,20 @@ async function submitDirectLogin() {
         verification_code
       })
     });
-    const data = await res.json();
+
+    let data;
+    try {
+      data = await res.json();
+    } catch (parseErr) {
+      btn.disabled = false;
+      const errorMsg = res.status === 504 
+        ? "Instagram timed out. Cloud servers (AWS) are blocked by Instagram's password firewall. Please click <strong>Option 2: Session ID Cookie</strong> above to connect instantly!"
+        : `Server returned error (${res.status}). Please click <strong>Option 2: Session ID Cookie</strong> above to connect directly.`;
+      statusMsg.innerHTML = `<span style="color: var(--accent-red); display: block; margin-top: 6px; line-height: 1.5;">${errorMsg}</span>`;
+      showToast("Cloud connection blocked. Please use Option 2 (Session ID)", "warning");
+      return;
+    }
+
     btn.disabled = false;
 
     if (data.requires_2fa) {
@@ -421,14 +434,13 @@ async function submitDirectLogin() {
       statusMsg.style.color = "var(--accent-green)";
       loadAccountStatus();
     } else {
-      statusMsg.textContent = data.error || "Connection failed";
-      statusMsg.style.color = "var(--accent-red)";
+      statusMsg.innerHTML = `<span style="color: var(--accent-red); display: block; margin-top: 6px; line-height: 1.5;">❌ ${data.error || "Connection failed"}</span>`;
       showToast(data.error || "Login failed", "danger");
     }
   } catch (err) {
     btn.disabled = false;
-    statusMsg.textContent = "Network error connecting to Instagram";
-    statusMsg.style.color = "var(--accent-red)";
+    statusMsg.innerHTML = `<span style="color: var(--accent-red); display: block; margin-top: 6px; line-height: 1.5;">⚠️ Cloud server IP blocked by Instagram. Please click <strong>Option 2: Session ID Cookie</strong> above to connect your account directly in 30 seconds!</span>`;
+    showToast("Please use Option 2 (Session ID Cookie)", "warning");
   }
 }
 
@@ -451,7 +463,17 @@ async function submitSessionIdLogin() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ login_type: 'session_id', session_id })
     });
-    const data = await res.json();
+
+    let data;
+    try {
+      data = await res.json();
+    } catch (parseErr) {
+      if (btn) { btn.disabled = false; btn.textContent = "⚡ Connect"; }
+      if (statusMsg) { statusMsg.textContent = `Server error (${res.status})`; statusMsg.style.color = "var(--accent-red)"; }
+      showToast(`Server returned ${res.status}`, "danger");
+      return;
+    }
+
     if (btn) { btn.disabled = false; btn.textContent = "⚡ Connect"; }
 
     if (res.ok) {
@@ -464,7 +486,7 @@ async function submitSessionIdLogin() {
     }
   } catch (err) {
     if (btn) { btn.disabled = false; btn.textContent = "⚡ Connect"; }
-    if (statusMsg) { statusMsg.textContent = "Network error"; statusMsg.style.color = "var(--accent-red)"; }
+    if (statusMsg) { statusMsg.textContent = "Network error connecting via session ID"; statusMsg.style.color = "var(--accent-red)"; }
     showToast("Network error connecting via session ID", "danger");
   }
 }

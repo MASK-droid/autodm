@@ -73,6 +73,7 @@ class DirectSessionService:
         if not verification_code or not self.client:
             self.client = Client()
             self.client.delay_range = [2, 5]
+            self.client.request_timeout = 20
 
         clean_username = str(username).strip().lstrip("@")
 
@@ -102,6 +103,16 @@ class DirectSessionService:
 
             if "TwoFactorRequired" in err_name or "two-factor" in err_str.lower() or "checkpoint" in err_str.lower():
                 return False, "2FA_REQUIRED: Two-Factor Authentication required. Please enter your 6-digit code."
+
+            # Network / connection / proxy block from cloud IP
+            if any(k in err_str.lower() for k in ["connection", "timeout", "timed out", "max retries", "proxy", "blocked", "reset by peer", "refused", "eof"]):
+                clean_msg = (
+                    "Instagram security blocked raw password authentication from this cloud server IP (AWS Datacenter). "
+                    "Please use Option 2: Session ID Cookie above to connect your account directly in 30 seconds!"
+                )
+                self.is_connected = False
+                self.last_error = clean_msg
+                return False, clean_msg
 
             # Translate Instagram's misleading legacy fallback error
             if "out of date" in err_str.lower() or "needs_upgrade" in err_str.lower():

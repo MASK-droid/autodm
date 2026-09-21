@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/style.css?v=2.1.0">
+  <link rel="stylesheet" href="/static/css/style.css?v=2.2.0">
 </head>
 <body>
 
@@ -137,26 +137,93 @@
           
           <!-- Method Selector Tabs -->
           <div class="login-tabs-nav">
-            <button id="tabMethodPassword" type="button" onclick="switchLoginMethod('password')" class="login-tab-btn active">
-              <span>📱</span> Option 1: Direct Instagram Login (Username &amp; Password)
+            <button id="tabMethodSession" type="button" onclick="switchLoginMethod('session')" class="login-tab-btn active">
+              <span>🔗</span> Option 1: Session ID Cookie <span class="badge badge-success" style="font-size: 0.68rem; margin-left: 6px;">RECOMMENDED (100% RELIABLE)</span>
             </button>
-            <button id="tabMethodSession" type="button" onclick="switchLoginMethod('session')" class="login-tab-btn">
-              <span>🔗</span> Option 2: Session ID Cookie
+            <button id="tabMethodPassword" type="button" onclick="switchLoginMethod('password')" class="login-tab-btn">
+              <span>📱</span> Option 2: Username &amp; Password
             </button>
           </div>
 
-          <!-- PANE 1: DIRECT USERNAME & PASSWORD (ACTIVE BY DEFAULT) -->
-          <div id="paneMethodPassword" style="display: block; background: rgba(59, 130, 246, 0.06); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: var(--radius-md); padding: 24px;">
+          <!-- PANE 1: SESSION ID COOKIE (ACTIVE BY DEFAULT - 100% RELIABLE ON VPS) -->
+          <div id="paneMethodSession" style="display: block; background: rgba(193, 53, 132, 0.08); border: 1px solid rgba(193, 53, 132, 0.35); border-radius: var(--radius-md); padding: 24px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 1.4rem;">🔗</span>
+                <h3 style="font-size: 1.12rem; font-weight: 700; color: #fff; margin: 0;">Connect via Browser Session ID Cookie</h3>
+              </div>
+              <span class="badge badge-success" style="font-size: 0.74rem;">⚡ ZERO CLOUD BLOCKS &bull; 24/7 BACKGROUND SESSION</span>
+            </div>
+
+            <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14px;">
+              Instagram security blocks cloud servers (AWS/VPS) from raw password logins, but accepts pre-authenticated browser cookies instantly. Log in to Instagram on your PC, copy your <code style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px;">sessionid</code> cookie, and connect below!
+            </p>
+
+            <!-- Step-by-step guide -->
+            <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: var(--radius-md); padding: 18px; margin-bottom: 16px;">
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                
+                <!-- Step 1 -->
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                  <span style="background: var(--ig-gradient); color: #fff; font-weight: 800; font-size: 0.78rem; min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">1</span>
+                  <div>
+                    <strong style="color: #fff; font-size: 0.88rem;">Open Instagram &amp; ensure you're logged in</strong>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
+                      Open Instagram in another tab in your browser.
+                    </p>
+                    <button onclick="window.open('https://www.instagram.com/', '_blank')" class="btn btn-secondary" style="margin-top: 8px; padding: 7px 18px; font-size: 0.84rem;">
+                      🌐 Open Instagram in New Tab
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                  <span style="background: var(--ig-gradient); color: #fff; font-weight: 800; font-size: 0.78rem; min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">2</span>
+                  <div>
+                    <strong style="color: #fff; font-size: 0.88rem;">Copy your <code style="background: rgba(255,255,255,0.1); padding: 1px 5px; border-radius: 3px;">sessionid</code> cookie</strong>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; line-height: 1.6;">
+                      Press <kbd style="background: rgba(255,255,255,0.12); padding: 2px 6px; border-radius: 3px; font-size: 0.76rem;">F12</kbd> (or right click &rarr; Inspect) &rarr; <strong style="color: var(--accent-cyan);">Application</strong> &rarr; <strong style="color: var(--accent-cyan);">Cookies</strong> &rarr; <strong style="color: var(--accent-cyan);">https://www.instagram.com</strong> &rarr; find <code style="background: rgba(255,255,255,0.1); padding: 1px 5px; border-radius: 3px;">sessionid</code> &rarr; double-click the <strong>Value</strong> and copy it.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                  <span style="background: var(--ig-gradient); color: #fff; font-weight: 800; font-size: 0.78rem; min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">3</span>
+                  <div style="flex: 1;">
+                    <strong style="color: #fff; font-size: 0.88rem;">Paste it here &amp; connect</strong>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                      <input type="text" id="directSessionId" class="form-control" placeholder="Paste your sessionid cookie value here..." style="flex: 1; font-family: monospace; font-size: 0.84rem;">
+                      <button class="btn btn-primary" id="btnConnectSession" onclick="submitSessionIdLogin()" style="white-space: nowrap; padding: 10px 22px; font-size: 0.9rem; box-shadow: 0 4px 18px rgba(193, 53, 132, 0.35);">
+                        ⚡ Connect
+                      </button>
+                    </div>
+                    <p id="sessionLoginStatusMsg" style="font-size: 0.82rem; margin-top: 8px;"></p>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+              ⚠️ <em>Note: Do not click "Log Out" on instagram.com in your PC browser, as Meta invalidates cookies on explicit log out. You can freely close the browser window or tab.</em>
+            </div>
+          </div>
+
+          <!-- PANE 2: DIRECT USERNAME & PASSWORD -->
+          <div id="paneMethodPassword" style="display: none; background: rgba(59, 130, 246, 0.06); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: var(--radius-md); padding: 24px;">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 10px;">
               <div style="display: flex; align-items: center; gap: 10px;">
                 <span style="font-size: 1.3rem;">📱</span>
                 <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin: 0;">Log In with Instagram Username &amp; Password</h3>
               </div>
-              <span class="badge badge-success" style="font-size: 0.74rem;">⚡ 24/7 INDEPENDENT CLOUD SESSION</span>
+              <span class="badge badge-warning" style="font-size: 0.74rem;">⚠️ MAY BE BLOCKED BY INSTAGRAM CLOUD FIREWALL</span>
             </div>
-            <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5;">
-              Enter your Instagram handle and password below to connect directly. Your session is saved securely on this cloud server and runs <strong>24/7 continuously in the background</strong> even when you close your browser or turn off your computer!
-            </p>
+            
+            <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 16px; font-size: 0.82rem; color: #fcd34d; line-height: 1.5;">
+              💡 <strong>Cloud VPS Notice:</strong> Meta actively blocks cloud server IPs (AWS/VPS) from raw password authentication. If this attempt gets blocked, click <strong style="color: #fff; cursor: pointer; text-decoration: underline;" onclick="switchLoginMethod('session')">Option 1: Session ID Cookie</strong> above to connect directly without password hurdles!
+            </div>
 
             <div class="form-group" style="margin-bottom: 16px;">
               <label for="directUsername" style="display: flex; justify-content: space-between; align-items: center;">
@@ -189,69 +256,6 @@
                 ⚡ Connect 24/7 Account
               </button>
               <span id="directLoginStatusMsg" style="font-size: 0.86rem;"></span>
-            </div>
-          </div>
-
-          <!-- PANE 2: SESSION ID COOKIE -->
-          <div id="paneMethodSession" style="display: none; background: rgba(193, 53, 132, 0.08); border: 1px solid rgba(193, 53, 132, 0.35); border-radius: var(--radius-md); padding: 24px;">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
-              <span style="font-size: 1.4rem;">🔗</span>
-              <h3 style="font-size: 1.12rem; font-weight: 700; color: #fff; margin: 0;">Connect via Browser Session ID Cookie</h3>
-            </div>
-
-            <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14px;">
-              Log in to Instagram on your PC, copy your <code style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px;">sessionid</code> cookie and paste it below.
-            </p>
-
-            <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 16px; font-size: 0.82rem; color: #fcd34d; line-height: 1.5;">
-              ⚠️ <strong>Important:</strong> Do NOT click "Log Out" on Instagram in your browser. If you click Log Out on instagram.com, Meta invalidates the session cookie.
-            </div>
-
-            <!-- Step-by-step guide -->
-            <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: var(--radius-md); padding: 18px;">
-              <div style="display: flex; flex-direction: column; gap: 14px;">
-                
-                <!-- Step 1 -->
-                <div style="display: flex; gap: 12px; align-items: flex-start;">
-                  <span style="background: var(--ig-gradient); color: #fff; font-weight: 800; font-size: 0.78rem; min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">1</span>
-                  <div>
-                    <strong style="color: #fff; font-size: 0.88rem;">Open Instagram &amp; ensure you're logged in</strong>
-                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
-                      Open Instagram in another tab.
-                    </p>
-                    <button onclick="window.open('https://www.instagram.com/', '_blank')" class="btn btn-secondary" style="margin-top: 8px; padding: 7px 18px; font-size: 0.84rem;">
-                      🌐 Open Instagram in New Tab
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Step 2 -->
-                <div style="display: flex; gap: 12px; align-items: flex-start;">
-                  <span style="background: var(--ig-gradient); color: #fff; font-weight: 800; font-size: 0.78rem; min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">2</span>
-                  <div>
-                    <strong style="color: #fff; font-size: 0.88rem;">Copy your <code style="background: rgba(255,255,255,0.1); padding: 1px 5px; border-radius: 3px;">sessionid</code> cookie</strong>
-                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; line-height: 1.6;">
-                      Press <kbd style="background: rgba(255,255,255,0.12); padding: 2px 6px; border-radius: 3px; font-size: 0.76rem;">F12</kbd> → <strong style="color: var(--accent-cyan);">Application</strong> → <strong style="color: var(--accent-cyan);">Cookies</strong> → <strong style="color: var(--accent-cyan);">instagram.com</strong> → find <code style="background: rgba(255,255,255,0.1); padding: 1px 5px; border-radius: 3px;">sessionid</code> → copy the <strong>Value</strong>.
-                    </p>
-                  </div>
-                </div>
-
-                <!-- Step 3 -->
-                <div style="display: flex; gap: 12px; align-items: flex-start;">
-                  <span style="background: var(--ig-gradient); color: #fff; font-weight: 800; font-size: 0.78rem; min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">3</span>
-                  <div style="flex: 1;">
-                    <strong style="color: #fff; font-size: 0.88rem;">Paste it here &amp; connect</strong>
-                    <div style="display: flex; gap: 10px; margin-top: 10px;">
-                      <input type="text" id="directSessionId" class="form-control" placeholder="Paste your sessionid cookie value here..." style="flex: 1; font-family: monospace; font-size: 0.84rem;">
-                      <button class="btn btn-primary" id="btnConnectSession" onclick="submitSessionIdLogin()" style="white-space: nowrap; padding: 10px 22px; font-size: 0.9rem; box-shadow: 0 4px 18px rgba(193, 53, 132, 0.35);">
-                        ⚡ Connect
-                      </button>
-                    </div>
-                    <p id="sessionLoginStatusMsg" style="font-size: 0.82rem; margin-top: 8px;"></p>
-                  </div>
-                </div>
-
-              </div>
             </div>
           </div>
         </div>

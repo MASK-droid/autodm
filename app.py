@@ -190,37 +190,41 @@ def account_status():
 
 @app.route("/api/account/direct-login", methods=["POST"])
 def direct_login():
-    data = request.get_json() or {}
-    mode = data.get("login_type", "credentials") # 'credentials' or 'session_id'
+    try:
+        data = request.get_json(silent=True) or {}
+        mode = data.get("login_type", "credentials") # 'credentials' or 'session_id'
 
-    if mode == "session_id":
-        session_id = data.get("session_id", "").strip()
-        if not session_id:
-            return jsonify({"error": "Session ID is required"}), 400
-        ok, msg = automation_engine.direct_service.login_with_session_id(session_id)
-    else:
-        username = data.get("username", "").strip()
-        password = data.get("password", "").strip()
-        code = data.get("verification_code", "").strip() or None
-        if not username or not password:
-            return jsonify({"error": "Username and password are required"}), 400
-        ok, msg = automation_engine.direct_service.login_with_credentials(username, password, verification_code=code)
+        if mode == "session_id":
+            session_id = data.get("session_id", "").strip()
+            if not session_id:
+                return jsonify({"error": "Session ID is required"}), 400
+            ok, msg = automation_engine.direct_service.login_with_session_id(session_id)
+        else:
+            username = data.get("username", "").strip()
+            password = data.get("password", "").strip()
+            code = data.get("verification_code", "").strip() or None
+            if not username or not password:
+                return jsonify({"error": "Username and password are required"}), 400
+            ok, msg = automation_engine.direct_service.login_with_credentials(username, password, verification_code=code)
 
-    if ok:
-        settings_to_update = {
-            "ig_username": automation_engine.direct_service.username or username,
-            "ig_session_valid": "1"
-        }
-        if mode == "credentials" and password:
-            settings_to_update["ig_password"] = password
-        update_settings(settings_to_update)
-        # Start background comment monitor
-        automation_engine.direct_service.start_comment_monitor(automation_engine)
-        return jsonify({"success": True, "message": msg, "user": automation_engine.direct_service.username or username})
-    elif "2FA_REQUIRED" in msg:
-        return jsonify({"error": "Two-Factor Authentication (2FA) is required. Please enter the 6-digit code sent to your phone or authenticator app.", "requires_2fa": True}), 200
-    else:
-        return jsonify({"error": msg}), 400
+        if ok:
+            settings_to_update = {
+                "ig_username": automation_engine.direct_service.username or username,
+                "ig_session_valid": "1"
+            }
+            if mode == "credentials" and password:
+                settings_to_update["ig_password"] = password
+            update_settings(settings_to_update)
+            # Start background comment monitor
+            automation_engine.direct_service.start_comment_monitor(automation_engine)
+            return jsonify({"success": True, "message": msg, "user": automation_engine.direct_service.username or username})
+        elif msg and "2FA_REQUIRED" in str(msg):
+            return jsonify({"error": "Two-Factor Authentication (2FA) is required. Please enter the 6-digit code sent to your phone or authenticator app.", "requires_2fa": True}), 200
+        else:
+            return jsonify({"error": str(msg) if msg else "Failed to connect to Instagram"}), 400
+    except Exception as e:
+        logger.error(f"Error in direct_login endpoint: {e}", exc_info=True)
+        return jsonify({"error": f"Server login error: {str(e)}"}), 500
 
 @app.route("/api/account/direct-logout", methods=["POST"])
 def direct_logout():
