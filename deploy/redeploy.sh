@@ -34,18 +34,15 @@ if [ ! id "$APP_USER" &>/dev/null ]; then
     APP_USER="$(whoami)"
 fi
 
-# 1. Pull latest code
-echo "[1/5] Pulling latest git updates in $APP_DIR..."
 cd "$APP_DIR"
-git pull origin main || git pull
 
-# 2. Link $APP_DIR/venv to $VENV_DIR so both paths work interchangeably
+# 1. Link $APP_DIR/venv to $VENV_DIR so both paths work interchangeably
 if [ "$VENV_DIR" != "$APP_DIR/venv" ]; then
     ln -sfn "$VENV_DIR" "$APP_DIR/venv"
 fi
 
-# 3. Install all python requirements into the active venv
-echo "[2/5] Installing all dependencies into $VENV_DIR..."
+# 2. Install all python requirements into the active venv
+echo "[1/4] Installing all dependencies into $VENV_DIR..."
 "$VENV_DIR/bin/pip" install --upgrade pip
 "$VENV_DIR/bin/pip" install -r "$APP_DIR/requirements.txt"
 "$VENV_DIR/bin/pip" install selenium psycopg2-binary gunicorn
