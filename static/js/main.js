@@ -130,12 +130,10 @@ function initDirectLoginInputListeners() {
 
 function switchLoginMethod(method) {
   const tabs = {
-    dedicated: document.getElementById('tabMethodDedicated'),
     password: document.getElementById('tabMethodPassword'),
     session: document.getElementById('tabMethodSession')
   };
   const panes = {
-    dedicated: document.getElementById('paneMethodDedicated'),
     password: document.getElementById('paneMethodPassword'),
     session: document.getElementById('paneMethodSession')
   };
